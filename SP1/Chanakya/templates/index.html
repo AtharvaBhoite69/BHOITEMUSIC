@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BHOITEMUSIC – Cinematic Gesture Controller</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+  <!-- Dynamic blurred background color wash -->
+  <div class="backdrop-container">
+    <div id="backdrop-img" class="backdrop-img"></div>
+  </div>
+  
+  <!-- Subtle ambient particles -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand">
+      <span class="brand-glow-dot"></span>
+      <span class="brand-title">BHOITEMUSIC</span>
+    </div>
+    
+    <div class="chips">
+      <div class="chip"><span class="dot dc"></span>FPS <span id="fps-v">--</span></div>
+      <div class="chip"><span class="dot dp"></span>CONF <span id="conf-v">--%</span></div>
+      <div class="chip" id="sp-chip"><span class="dot dr" id="sp-dot"></span><span id="sp-lbl">Connecting...</span></div>
+    </div>
+  </header>
+
+  <!-- Error display container -->
+  <div class="err-banner" id="err"></div>
+
+  <!-- Main layout grid -->
+  <main class="widescreen-grid">
+    
+    <!-- COLUMN 1: Widescreen Viewfinder (Neural Live Feed) -->
+    <section class="panel-section cam-section">
+      <div class="section-header">LIVE NEURAL FEED</div>
+      <div class="cam-container">
+        <canvas id="cam-canvas"></canvas>
+        <video id="webcam" autoplay playsinline style="display: none;"></video>
+        <div class="viewfinder-corner tl"></div>
+        <div class="viewfinder-corner tr"></div>
+        <div class="viewfinder-corner bl"></div>
+        <div class="viewfinder-corner br"></div>
+        <div class="rec-badge"><span class="rec-indicator"></span>AI GESTURE ACTIVE</div>
+        
+        <!-- Hover/Active Gesture Info overlay -->
+        <div class="cam-gesture-overlay">
+          <div class="gesture-title" id="gn">Scanning...</div>
+          <div class="gesture-hint" id="gh">Show gesture to camera</div>
+          <div class="gesture-confidence-bar">
+            <div class="gesture-confidence-fill" id="cof" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gesture Codex Quick Guide -->
+      <div class="codex-container">
+        <div class="codex-header">GESTURE CHEAT SHEET</div>
+        <div class="codex-grid">
+          <div class="codex-item" data-g="PLAY_PAUSE">
+            <span class="codex-icon">✌</span>
+            <div class="codex-text">
+              <span>Play / Pause</span>
+              <small>Peace Sign</small>
+            </div>
+          </div>
+          <div class="codex-item" data-g="NEXT_TRACK">
+            <span class="codex-icon">☞</span>
+            <div class="codex-text">
+              <span>Next Track</span>
+              <small>Point Right</small>
+            </div>
+          </div>
+          <div class="codex-item" data-g="PREV_TRACK">
+            <span class="codex-icon">☜</span>
+            <div class="codex-text">
+              <span>Prev Track</span>
+              <small>Point Left</small>
+            </div>
+          </div>
+          <div class="codex-item" data-g="VOLUME_UP">
+            <span class="codex-icon">↔</span>
+            <div class="codex-text">
+              <span>Volume Up</span>
+              <small>Spread Hand</small>
+            </div>
+          </div>
+          <div class="codex-item" data-g="VOLUME_DOWN">
+            <span class="codex-icon">🤏</span>
+            <div class="codex-text">
+              <span>Volume Down</span>
+              <small>Pinch Fingers</small>
+            </div>
+          </div>
+          <div class="codex-item" data-g="LIKE_SONG">
+            <span class="codex-icon">👍</span>
+            <div class="codex-text">
+              <span>Like Song</span>
+              <small>Thumbs Up</small>
+            </div>
+          </div>
+          <div class="codex-item" data-g="UNLIKE_SONG">
+            <span class="codex-icon">👎</span>
+            <div class="codex-text">
+              <span>Unlike Song</span>
+              <small>Thumbs Down</small>
+            </div>
+          </div>
+          <div class="codex-item" data-g="TOGGLE_SHUFFLE">
+            <span class="codex-icon">🤙</span>
+            <div class="codex-text">
+              <span>Shuffle</span>
+              <small>Shaka Sign</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMN 2: High-Fidelity Apple Music Player -->
+    <section class="panel-section player-section">
+      <div class="player-container">
+        <!-- album artwork -->
+        <div class="album-art-card">
+          <img id="player-art" src="" alt="Album Art" class="album-art-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22300%22 viewBox=%220 0 300 300%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23181820%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2364748b%22 font-family=%22sans-serif%22 font-size=%2216%22>No Cover</text></svg>';">
+        </div>
+        
+        <!-- title, artist & device -->
+        <div class="track-details">
+          <h1 id="player-title" class="track-title">Nothing Playing</h1>
+          <h2 id="player-artist" class="track-artist">Open Spotify and play a song</h2>
+          <div class="device-info" id="player-device"></div>
+        </div>
+
+        <!-- interactive progress bar -->
+        <div class="progress-container">
+          <div class="progress-bar-bg" id="progress-bar-click">
+            <div class="progress-bar-fill" id="pgf" style="width: 0%"></div>
+          </div>
+          <div class="progress-time">
+            <span id="pts">0:00</span>
+            <span id="p-total">0:00</span>
+          </div>
+        </div>
+
+        <!-- Apple Music Control Buttons -->
+        <div class="player-controls">
+          <button id="btn-shuffle" class="btn btn-secondary" title="Toggle Shuffle">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+          </button>
+          
+          <button id="btn-prev" class="btn btn-primary" title="Previous Track">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          
+          <button id="btn-play-pause" class="btn btn-playpause" title="Play / Pause">
+            <svg viewBox="0 0 24 24">
+              <path id="playpause-path" fill="currentColor" d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+          
+          <button id="btn-next" class="btn btn-primary" title="Next Track">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 18l8.5-6L6 6zm9-12v12h2V6z"/></svg>
+          </button>
+          
+          <button id="btn-like" class="btn btn-secondary" title="Like / Save Track">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </button>
+        </div>
+
+        <!-- Volume Controller -->
+        <div class="volume-container">
+          <svg class="vol-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM5 9v6h4l5 5V4L9 9H5z"/></svg>
+          <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" value="50">
+          <span id="volume-lbl" class="volume-lbl">50%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMN 3: Upcoming Queue -->
+    <section class="panel-section queue-section">
+      <div class="section-header">UP NEXT</div>
+      <div class="queue-list" id="queue-container">
+        <div class="queue-empty">Queue is empty</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Particle Canvas Animation
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Subtle drifting amber/golden cinema dust
+    for (let i = 0; i < 40; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        speedY: -0.15 - Math.random() * 0.25,
+        speedX: (Math.random() - 0.5) * 0.15,
+        radius: Math.random() * 1.5 + 0.5,
+        opacity: Math.random() * 0.35 + 0.05
+      });
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.y += p.speedY;
+        p.x += p.speedX;
+        
+        if (p.y < 0) {
+          p.y = canvas.height;
+          p.x = Math.random() * canvas.width;
+          p.opacity = Math.random() * 0.3 + 0.05;
+        }
+        
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 175, 55, ${p.opacity})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+
+  <!-- Pass variables from Flask to JS -->
+  <script>
+    const SPOTIFY_CLIENT_ID = "{{ client_id }}";
+  </script>
+
+  <!-- Custom App JS for client-side tracking and control -->
+  <script type="module" src="/static/app.js"></script>
+
+</body>
+</html>
